@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Accounts - ROTC Command</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-gray-100 flex h-screen overflow-hidden font-sans text-slate-800">
+
+    <aside class="w-64 bg-[#1e293b] text-white flex flex-col shadow-2xl z-20">
+        <div class="h-16 flex items-center px-6 border-b border-slate-700 bg-[#0f172a]">
+            <i class="fas fa-shield-alt text-yellow-500 mr-3 text-xl"></i>
+            <h1 class="text-lg font-bold tracking-wider text-yellow-500 uppercase">Command</h1>
+        </div>
+        <nav class="flex-1 p-4 space-y-1 overflow-y-auto no-scrollbar">
+            <button onclick="window.location.href='dashboard.html'" class="w-full flex items-center px-4 py-3 text-slate-400 hover:bg-slate-700 hover:text-white rounded-lg transition-colors">
+                <i class="fas fa-th-large w-5 mr-3"></i> <span class="font-medium text-sm">Dashboard</span>
+            </button>
+            <button onclick="window.location.href='cadet_list.html'" class="w-full flex items-center px-4 py-3 text-slate-400 hover:bg-slate-700 hover:text-white rounded-lg transition-colors">
+                <i class="fas fa-users w-5 mr-3"></i> <span class="font-medium text-sm">Cadet List</span>
+            </button>
+            <button class="w-full flex items-center px-4 py-3 bg-slate-700/50 text-white rounded-lg transition-colors shadow-sm">
+                <i class="fas fa-user-shield w-5 mr-3"></i> <span class="font-medium text-sm">Accounts</span>
+            </button>
+        </nav>
+        <div class="p-4 border-t border-slate-700 bg-[#0f172a]">
+            <div class="flex items-center gap-3 mb-4 px-2">
+                <div id="userAvatar" class="w-10 h-10 rounded-full bg-slate-600 flex items-center justify-center text-sm font-bold border border-slate-500">A</div>
+                <div>
+                    <p id="userFullName" class="text-xs font-bold text-white leading-none">Loading...</p>
+                    <p class="text-[10px] text-slate-400 mt-1 uppercase tracking-tighter">Administrator</p>
+                </div>
+            </div>
+            <button onclick="confirmLogout()" class="w-full text-center py-2 bg-red-950/30 hover:bg-red-900/50 text-red-500 rounded transition text-xs font-bold uppercase tracking-wider border border-red-900/20">
+                <i class="fas fa-sign-out-alt mr-2"></i> Logout
+            </button>
+        </div>
+    </aside>
+
+    <main class="flex-1 flex flex-col relative h-full overflow-hidden">
+        <header class="h-20 bg-white border-b border-gray-200 flex items-center justify-between px-8 z-10 shrink-0 shadow-sm">
+             <div class="flex items-center gap-6">
+                <div>
+                    <h2 class="text-xl font-bold text-gray-800 leading-tight">User Management</h2>
+                    <div class="flex items-center gap-3 mt-1">
+                        <span class="text-[10px] text-gray-400 font-bold uppercase tracking-widest">System Access Control</span>
+                        
+                        <span class="bg-blue-600 text-white text-xs font-black px-3 py-1 rounded shadow-sm border border-blue-700 flex items-center gap-2">
+                            <i class="fas fa-users"></i>
+                            <span id="totalUserCount">0 Users</span>
+                        </span>
+                        
+                    </div>
+                </div>
+             </div>
+             <div>
+                <button onclick="openModal('addModal')" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider transition shadow-lg shadow-blue-200 flex items-center gap-2">
+                    <i class="fas fa-user-plus"></i> Create New User
+                </button>
+             </div>
+        </header>
+
+        <div class="flex-1 overflow-y-auto p-8 bg-gray-50/50">
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead class="bg-slate-50 border-b border-slate-100 font-black text-slate-400 uppercase tracking-widest text-[10px]">
+                            <tr>
+                                <th class="px-6 py-4">Full Name</th>
+                                <th class="px-6 py-4">Username</th>
+                                <th class="px-6 py-4">Role</th>
+                                <th class="px-6 py-4 text-center">Status</th>
+                                <th class="px-6 py-4 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody" class="divide-y divide-gray-50 text-sm text-slate-600"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="addModal" class="fixed inset-0 bg-black/60 hidden backdrop-blur-sm z-50 flex items-center justify-center transition-opacity opacity-0 pointer-events-none">
+        <div class="bg-white rounded-xl w-full max-w-md p-8 shadow-2xl transform scale-95 transition-transform">
+            <div class="flex justify-between items-center mb-6 border-b pb-4">
+                <h3 class="text-lg font-black text-gray-800 uppercase tracking-tight">Create System User</h3>
+                <button onclick="closeModal('addModal')" class="text-gray-400 hover:text-red-500 transition"><i class="fas fa-times text-lg"></i></button>
+            </div>
+            <form id="addForm" class="space-y-4">
+                <div>
+                    <label class="text-[10px] font-bold text-gray-400 uppercase">Full Name</label>
+                    <input type="text" id="add_fullname" class="w-full border border-gray-300 rounded p-2.5 text-sm outline-none focus:ring-1 focus:ring-blue-500" required>
+                </div>
+                <div>
+                    <label class="text-[10px] font-bold text-gray-400 uppercase">Username</label>
+                    <input type="text" id="add_username" class="w-full border border-gray-300 rounded p-2.5 text-sm outline-none focus:ring-1 focus:ring-blue-500" required>
+                </div>
+                <div>
+                    <label class="text-[10px] font-bold text-gray-400 uppercase">Password</label>
+                    <input type="password" id="add_password" class="w-full border border-gray-300 rounded p-2.5 text-sm outline-none focus:ring-1 focus:ring-blue-500" required>
+                </div>
+                <div>
+                    <label class="text-[10px] font-bold text-gray-400 uppercase">Role</label>
+                    <select id="add_role" class="w-full border border-gray-300 rounded p-2.5 text-sm outline-none bg-white">
+                        <option value="Admin">Administrator (Full Access)</option>
+                        <option value="Officer">Officer (View Only)</option>
+                    </select>
+                </div>
+                <div class="pt-4 flex justify-end gap-3">
+                    <button type="button" onclick="closeModal('addModal')" class="px-6 py-2 text-xs font-bold text-gray-500 uppercase">Cancel</button>
+                    <button type="submit" class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-bold text-xs uppercase shadow-lg">Create</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="editModal" class="fixed inset-0 bg-black/60 hidden backdrop-blur-sm z-50 flex items-center justify-center transition-opacity opacity-0 pointer-events-none">
+        <div class="bg-white rounded-xl w-full max-w-md p-8 shadow-2xl transform scale-95 transition-transform">
+            <div class="flex justify-between items-center mb-6 border-b pb-4">
+                <h3 class="text-lg font-black text-gray-800 uppercase tracking-tight">Edit User</h3>
+                <button onclick="closeModal('editModal')" class="text-gray-400 hover:text-red-500 transition"><i class="fas fa-times text-lg"></i></button>
+            </div>
+            <form id="editForm" class="space-y-4">
+                <input type="hidden" id="edit_id">
+                <div>
+                    <label class="text-[10px] font-bold text-gray-400 uppercase">Full Name</label>
+                    <input type="text" id="edit_fullname" class="w-full border border-gray-300 rounded p-2.5 text-sm outline-none focus:ring-1 focus:ring-green-500" required>
+                </div>
+                <div>
+                    <label class="text-[10px] font-bold text-gray-400 uppercase">Username</label>
+                    <input type="text" id="edit_username" class="w-full border border-gray-300 rounded p-2.5 text-sm outline-none focus:ring-1 focus:ring-green-500" required>
+                </div>
+                <div>
+                    <label class="text-[10px] font-bold text-gray-400 uppercase">New Password <span class="text-gray-300 font-normal normal-case">(Leave blank to keep current)</span></label>
+                    <input type="password" id="edit_password" placeholder="••••••" class="w-full border border-gray-300 rounded p-2.5 text-sm outline-none focus:ring-1 focus:ring-green-500">
+                </div>
+                <div>
+                    <label class="text-[10px] font-bold text-gray-400 uppercase">Role</label>
+                    <select id="edit_role" class="w-full border border-gray-300 rounded p-2.5 text-sm outline-none bg-white">
+                        <option value="Admin">Administrator</option>
+                        <option value="Officer">Officer</option>
+                    </select>
+                </div>
+                <div class="pt-4 flex justify-end gap-3">
+                    <button type="button" onclick="closeModal('editModal')" class="px-6 py-2 text-xs font-bold text-gray-500 uppercase">Cancel</button>
+                    <button type="submit" class="px-6 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-bold text-xs uppercase shadow-lg">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            loadUserProfile();
+            loadUsers();
+        });
+
+        function loadUserProfile() {
+            const userJson = localStorage.getItem('currentUser');
+            if (userJson) {
+                const user = JSON.parse(userJson);
+                document.getElementById('userFullName').innerText = user.full_name || 'Admin';
+                document.getElementById('userAvatar').innerText = (user.full_name || 'A').charAt(0).toUpperCase();
+            }
+        }
+
+        async function loadUsers() {
+            const users = await window.api.getUsers();
+            
+            // --- UPDATE TOTAL COUNT ---
+            document.getElementById('totalUserCount').innerText = `${users.length} Users`;
+
+            const tbody = document.getElementById('usersTableBody');
+            tbody.innerHTML = '';
+
+            users.forEach(user => {
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="px-6 py-4 font-bold">${user.full_name}</td>
+                        <td class="px-6 py-4 font-mono text-slate-500 text-xs">${user.username}</td>
+                        <td class="px-6 py-4 text-xs uppercase font-bold text-slate-500">${user.role || 'Admin'}</td>
+                        <td class="px-6 py-4 text-center">
+                            <span class="bg-emerald-100 text-emerald-700 text-[10px] font-black px-2 py-1 rounded-full uppercase">Active</span>
+                        </td>
+                        <td class="px-6 py-4 text-right">
+                             <button onclick='openEditModal(${JSON.stringify(user)})' class="text-slate-300 hover:text-green-600 p-2 transition-all"><i class="fas fa-edit"></i></button>
+                             ${user.username !== 'admin' ? `<button onclick="deleteUser(${user.id})" class="text-slate-300 hover:text-red-600 p-2 transition-all"><i class="fas fa-trash"></i></button>` : ''}
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        document.getElementById('addForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const newUser = {
+                full_name: document.getElementById('add_fullname').value,
+                username: document.getElementById('add_username').value,
+                password: document.getElementById('add_password').value,
+                role: document.getElementById('add_role').value
+            };
+            const res = await window.api.addUser(newUser);
+            if(res.success) {
+                closeModal('addModal');
+                loadUsers();
+                e.target.reset();
+                Swal.fire({icon: 'success', title: 'User Created', toast: true, position: 'top-end', showConfirmButton: false, timer: 1500});
+            } else {
+                Swal.fire({icon: 'error', title: 'Error', text: res.message});
+            }
+        });
+
+        function openEditModal(user) {
+            document.getElementById('edit_id').value = user.id;
+            document.getElementById('edit_fullname').value = user.full_name;
+            document.getElementById('edit_username').value = user.username;
+            document.getElementById('edit_role').value = user.role || 'Admin';
+            document.getElementById('edit_password').value = '';
+            openModal('editModal');
+        }
+
+        document.getElementById('editForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const updatedUser = {
+                id: parseInt(document.getElementById('edit_id').value),
+                full_name: document.getElementById('edit_fullname').value,
+                username: document.getElementById('edit_username').value,
+                role: document.getElementById('edit_role').value
+            };
+            const newPass = document.getElementById('edit_password').value;
+            if(newPass) updatedUser.password = newPass;
+
+            await window.api.updateUser(updatedUser);
+            closeModal('editModal');
+            loadUsers();
+            Swal.fire({icon: 'success', title: 'User Updated', toast: true, position: 'top-end', showConfirmButton: false, timer: 1500});
+        });
+
+        function deleteUser(id) {
+            Swal.fire({
+                title: 'Delete User?', text: "This action cannot be undone.", icon: 'warning',
+                showCancelButton: true, confirmButtonColor: '#ef4444', confirmButtonText: 'Yes, delete it!'
+            }).then(async (result) => {
+                if (result.isConfirmed) {
+                    await window.api.deleteUser(id);
+                    loadUsers();
+                    Swal.fire({icon: 'success', title: 'Deleted', toast: true, position: 'top-end', showConfirmButton: false, timer: 1500});
+                }
+            });
+        }
+
+        function confirmLogout() { Swal.fire({ title: 'Sign out?', icon: 'warning', showCancelButton: true, confirmButtonColor: '#1e293b' }).then((r)=>{ if(r.isConfirmed){ localStorage.removeItem('currentUser'); window.location.href='index.html'; }}); }
+        function openModal(id) { const m = document.getElementById(id); m.classList.remove('hidden', 'pointer-events-none'); setTimeout(() => { m.classList.remove('opacity-0'); m.firstElementChild.classList.remove('scale-95'); }, 10); }
+        function closeModal(id) { const m = document.getElementById(id); m.classList.add('opacity-0'); m.firstElementChild.classList.add('scale-95'); setTimeout(() => m.classList.add('hidden', 'pointer-events-none'), 300); }
+    </script>
+</body>
+</html>

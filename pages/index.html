@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - ROTC Offline System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .army-bg {
+            background-image: url('https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80');
+            background-size: cover;
+            background-position: center;
+        }
+        .draggable { -webkit-app-region: drag; }
+        input, button, span { -webkit-app-region: no-drag; }
+    </style>
+</head>
+<body class="bg-gray-100 h-screen flex items-center justify-center draggable">
+
+    <div class="w-full max-w-4xl bg-white shadow-2xl rounded-2xl overflow-hidden flex flex-col md:flex-row h-[500px]">
+        
+        <div class="w-1/2 army-bg relative flex items-center justify-center">
+            <div class="absolute inset-0 bg-green-900/80"></div>
+            <div class="relative z-10 text-center text-white p-8">
+                <div class="bg-white/10 p-4 rounded-full inline-block mb-4 backdrop-blur-sm border border-white/20">
+                    <i class="fas fa-shield-alt text-6xl"></i>
+                </div>
+                <h1 class="text-3xl font-bold tracking-wider">ARMY ROTC</h1>
+                <p class="text-green-200 text-xs tracking-[0.3em] mt-2 font-semibold">OFFLINE RECORD SYSTEM</p>
+                <div class="mt-8 text-xs text-green-300/80">
+                    <p>Unit Command • S1 Section</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="w-1/2 p-12 flex flex-col justify-center bg-white">
+            <div class="text-left mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">System Access</h2>
+                <p class="text-gray-500 text-sm">Please identify yourself, Sir/Ma'am.</p>
+            </div>
+
+            <div id="error-msg" class="hidden bg-red-50 border-l-4 border-red-500 text-red-700 p-3 rounded mb-4 text-sm flex items-center">
+                <i class="fas fa-exclamation-triangle mr-2"></i>
+                <span id="error-text">Invalid Credentials</span>
+            </div>
+
+            <form id="loginForm">
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-xs font-bold mb-2 uppercase">Username</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">
+                            <i class="fas fa-user"></i>
+                        </span>
+                        <input type="text" id="username" 
+                            class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-600 transition text-gray-700 bg-gray-50 focus:bg-white" 
+                            placeholder="Enter Admin ID" required>
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                    <label class="block text-gray-700 text-xs font-bold mb-2 uppercase">Password</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">
+                            <i class="fas fa-lock"></i>
+                        </span>
+                        
+                        <input type="password" id="password" 
+                            class="w-full pl-10 pr-10 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-600 transition text-gray-700 bg-gray-50 focus:bg-white" 
+                            placeholder="••••••••" required>
+
+                        <span class="absolute inset-y-0 right-0 flex items-center pr-3 cursor-pointer text-gray-400 hover:text-green-700 transition" onclick="togglePassword()">
+                            <i class="fas fa-eye" id="toggleIcon"></i>
+                        </span>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full bg-green-800 hover:bg-green-900 text-white font-bold py-3 rounded-lg shadow-lg hover:shadow-xl transition transform hover:-translate-y-0.5 duration-200">
+                    <i class="fas fa-sign-in-alt mr-2"></i> LOGIN
+                </button>
+            </form>
+
+            <div class="mt-8 text-center text-xs text-gray-400 border-t pt-4">
+                &copy; <script>document.write(new Date().getFullYear())</script> Army ROTC Unit. Restricted Access.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function togglePassword() {
+            const passwordInput = document.getElementById('password');
+            const toggleIcon = document.getElementById('toggleIcon');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.classList.remove('fa-eye');
+                toggleIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.classList.remove('fa-eye-slash');
+                toggleIcon.classList.add('fa-eye');
+            }
+        }
+
+        // LOGIN LOGIC
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault(); 
+
+            const user = document.getElementById('username').value;
+            const pass = document.getElementById('password').value;
+            const errorBox = document.getElementById('error-msg');
+            const errorText = document.getElementById('error-text');
+
+            // Call Backend Login
+            const result = await window.api.login({ username: user, password: pass });
+            
+            if (result.success) {
+                // 1. SAVE USER DATA TO BROWSER STORAGE
+                localStorage.setItem('currentUser', JSON.stringify(result.user));
+                
+                // 2. REDIRECT TO DASHBOARD
+                window.location.href = 'dashboard.html';
+            } else {
+                errorText.innerText = result.message || "Invalid Credentials";
+                errorBox.classList.remove('hidden');
+                
+                const formContainer = document.querySelector('.w-1\\/2.p-12');
+                formContainer.classList.add('animate-pulse');
+                setTimeout(() => formContainer.classList.remove('animate-pulse'), 500);
+            }
+        });
+    </script>
+</body>
+</html>

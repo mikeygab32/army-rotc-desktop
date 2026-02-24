@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - ROTC Command</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-gray-100 flex h-screen overflow-hidden font-sans">
+
+<aside class="w-64 bg-[#1e293b] text-white flex flex-col shadow-2xl z-20">
+        <div class="h-16 flex items-center px-6 border-b border-slate-700 bg-[#0f172a]">
+            <i class="fas fa-shield-alt text-yellow-500 mr-3 text-xl"></i>
+            <h1 class="text-lg font-bold tracking-wider text-yellow-500 uppercase">Command</h1>
+        </div>
+        
+        <nav class="flex-1 p-4 space-y-1 overflow-y-auto no-scrollbar">
+            <button onclick="showSection('dashboard')" class="w-full flex items-center px-4 py-3 bg-slate-700/50 text-white rounded-lg transition-colors shadow-sm">
+                <i class="fas fa-th-large w-5 mr-3 text-slate-400"></i> <span class="font-medium text-sm">Dashboard</span>
+            </button>
+            
+            <button onclick="window.location.href='cadet_list.html'" class="w-full flex items-center px-4 py-3 text-slate-400 hover:bg-slate-700 hover:text-white rounded-lg transition-colors">
+                <i class="fas fa-users w-5 mr-3"></i> <span class="font-medium text-sm">Cadet List</span>
+            </button>
+
+            <button onclick="window.location.href='accounts.html'" class="w-full flex items-center px-4 py-3 text-slate-400 hover:bg-slate-700 hover:text-white rounded-lg transition-colors">
+                <i class="fas fa-user-shield w-5 mr-3"></i> <span class="font-medium text-sm">Accounts</span>
+            </button>
+        </nav>
+
+        <div class="p-4 border-t border-slate-700 bg-[#0f172a]">
+            <div class="flex items-center gap-3 mb-4 px-2">
+                <div id="userAvatar" class="w-10 h-10 rounded-full bg-slate-600 flex items-center justify-center text-sm font-bold border border-slate-500">A</div>
+                <div>
+                    <p id="userFullName" class="text-xs font-bold text-white leading-none">Loading...</p>
+                    <p id="userRole" class="text-[10px] text-slate-400 mt-1 uppercase tracking-tighter">...</p>
+                </div>
+            </div>
+            <button onclick="confirmLogout()" class="w-full text-center py-2 bg-red-950/30 hover:bg-red-900/50 text-red-500 rounded transition text-xs font-bold uppercase tracking-wider border border-red-900/20">
+                <i class="fas fa-sign-out-alt mr-2"></i> Logout
+            </button>
+        </div>
+    </aside>
+
+    <main class="flex-1 flex flex-col relative h-full overflow-hidden">
+        <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-8 z-10 shrink-0 shadow-sm">
+             <h2 class="text-xl font-bold text-blue-700 bg-blue-50 px-3 py-1 rounded">Overview</h2>
+             <div class="text-xs text-gray-500 font-medium">Date: <span id="currentDate"></span></div>
+        </header>
+
+        <div class="flex-1 overflow-y-auto p-8 bg-gray-50/50">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-10">
+                <div class="bg-white p-6 rounded-lg shadow-sm border-l-[6px] border-blue-500 flex items-center justify-between hover:shadow-md transition-shadow">
+                    <div><p class="text-gray-400 text-[10px] font-black uppercase mb-1">Total Cadets</p><h3 class="text-4xl font-black text-gray-800" id="totalCount">0</h3></div>
+                    <div class="bg-blue-100 p-4 rounded-full text-blue-600"><i class="fas fa-users text-2xl"></i></div>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-sm border-l-[6px] border-green-500 flex items-center justify-between hover:shadow-md transition-shadow">
+                    <div><p class="text-gray-400 text-[10px] font-black uppercase mb-1">Active Duty</p><h3 class="text-4xl font-black text-gray-800" id="activeCount">0</h3></div>
+                    <div class="bg-green-100 p-4 rounded-full text-green-600"><i class="fas fa-user-check text-2xl"></i></div>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-sm border-l-[6px] border-red-500 flex items-center justify-between hover:shadow-md transition-shadow">
+                    <div><p class="text-gray-400 text-[10px] font-black uppercase mb-1">Dropped</p><h3 class="text-4xl font-black text-gray-800" id="droppedCount">0</h3></div>
+                    <div class="bg-red-100 p-4 rounded-full text-red-600"><i class="fas fa-user-times text-2xl"></i></div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+                <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center">
+                    <h3 class="font-bold text-gray-700 text-sm tracking-tight">Recent Cadet Records</h3>
+                    <button onclick="window.location.href='cadet_list.html'" class="text-[11px] text-blue-600 hover:text-blue-800 font-bold uppercase tracking-wider">View All</button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead class="bg-gray-50 border-b border-gray-100">
+                            <tr>
+                                <th class="px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest">Serial No</th>
+                                <th class="px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest">Rank</th>
+                                <th class="px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest">Name</th>
+                                <th class="px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest">Platoon</th>
+                                <th class="px-6 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest text-right">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cadetTableBody" class="divide-y divide-gray-50 text-xs"></tbody>
+                    </table>
+                </div>
+                <div id="emptyState" class="hidden p-20 text-center text-gray-400 text-sm">No records found</div>
+            </div>
+
+            <div class="mt-8 flex justify-end">
+                 <button onclick="window.location.href='cadet_list.html'" class="flex items-center gap-2 bg-[#1e40af] hover:bg-blue-800 text-white px-6 py-2.5 rounded-lg shadow-lg transition-all text-xs font-bold uppercase tracking-widest">
+                    <i class="fas fa-plus"></i> Add New Cadet
+                 </button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('currentDate').innerText = new Date().toLocaleDateString('en-US', options);
+            
+            loadUserProfile(); // 3. LOAD USER PROFILE
+            loadData();
+        });
+
+        // 4. FUNCTION TO GET USER DATA FROM STORAGE
+        function loadUserProfile() {
+            const userJson = localStorage.getItem('currentUser');
+            if (userJson) {
+                const user = JSON.parse(userJson);
+                
+                // Update Name
+                document.getElementById('userFullName').innerText = user.full_name || 'Corps Commander';
+                
+                // Update Role (using username as role, or hardcoded 'Administrator')
+                document.getElementById('userRole').innerText = 'Administrator'; 
+
+                // Update Avatar Letter (First letter of Full Name)
+                if(user.full_name) {
+                    document.getElementById('userAvatar').innerText = user.full_name.charAt(0).toUpperCase();
+                }
+            } else {
+                // Fallback if accessed without login (Debugging)
+                document.getElementById('userFullName').innerText = 'Guest User';
+            }
+        }
+
+        async function loadData() {
+            const cadets = await window.api.getCadets();
+            updateStats(cadets);
+            renderRecentTable(cadets);
+        }
+
+        function updateStats(data) {
+            document.getElementById('totalCount').innerText = data.length;
+            document.getElementById('activeCount').innerText = data.filter(c => c.status && c.status.toLowerCase().includes('active')).length;
+            document.getElementById('droppedCount').innerText = data.filter(c => c.status && c.status.toLowerCase().includes('dropped')).length;
+        }
+
+        function renderRecentTable(data) {
+            const tbody = document.getElementById('cadetTableBody');
+            const emptyState = document.getElementById('emptyState');
+            tbody.innerHTML = '';
+            if(data.length === 0) { emptyState.classList.remove('hidden'); return; }
+            emptyState.classList.add('hidden');
+
+            // Sort by ID descending (newest first) and take top 5
+            const recentData = [...data].sort((a, b) => b.id - a.id).slice(0, 5);
+            
+            recentData.forEach(cadet => {
+                const status = (cadet.status || 'Active').toLowerCase();
+                const statusColor = status.includes('active') 
+                    ? 'bg-green-100 text-green-700' 
+                    : 'bg-red-100 text-red-700';
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-gray-50 transition-colors">
+                        <td class="px-6 py-4 font-mono text-[11px] font-bold text-gray-500">${cadet.afpsn}</td>
+                        <td class="px-6 py-4 font-black text-[11px] text-gray-700 uppercase">${cadet.rank}</td>
+                        <td class="px-6 py-4 font-bold text-xs text-gray-800">${cadet.last_name}, ${cadet.first_name}</td>
+                        <td class="px-6 py-4 text-xs font-medium text-gray-500 uppercase">${cadet.platoon || 'N/A'}</td>
+                        <td class="px-6 py-4 text-right">
+                            <span class="${statusColor} text-[9px] font-black px-2.5 py-1 rounded-full uppercase">${cadet.status}</span>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function confirmLogout() {
+            Swal.fire({ title: 'Sign out?', icon: 'warning', showCancelButton: true, confirmButtonColor: '#1e293b' }).then((r)=>{
+                if(r.isConfirmed) {
+                    localStorage.removeItem('currentUser'); // Clear user data on logout
+                    window.location.href='index.html';
+                }
+            });
+        }
+
+        function showSection(id) { if(id === 'dashboard') loadData(); }
+    </script>
+</body>
+</html>

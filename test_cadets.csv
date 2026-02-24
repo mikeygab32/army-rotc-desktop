@@ -1,0 +1,31 @@
+student_id,afpsn,rank,brsvc,platoon,maiden_mname,maiden_lname,first_name,last_name,middle_name,dob,gender,pob,religion,blood_type,height_cms,weight_kg,philhealth,home_address,father_name,mother_name,emergency_name,emergency_phone,status
+2024-0001,NC-R24-001,PVT,PA,Alpha,N/A,N/A,Mecheal,Bantayao,Canete,2003-05-08,Female,Hinoba-an,Catholic,B+,155,60,11-255120797-0,Sangke Hinoba-an,Salvador,Dexie Repe,Dexie Bantayao,09273954338,Active
+2024-0002,NC-R24-002,CDT,PA,Alpha,N/A,N/A,John,Doe,Smith,2004-01-15,Male,Bacolod City,Catholic,O+,170,65,12-123456789-0,Main St Bacolod,Robert Doe,Mary Smith,Robert Doe,09123456789,Active
+2024-0003,NC-R24-003,CPL,PAF,Bravo,N/A,N/A,Jane,Smith,Ramos,2003-11-20,Female,Iloilo City,Christian,A-,162,55,13-987654321-0,Lapuz Iloilo,Ricardo Ramos,Elena Smith,Ricardo Ramos,09187654321,Active
+2024-0004,NC-R24-004,SGT,PN,Charlie,Cruz,Mercado,Maria,Santos,Lopez,2002-06-10,Female,Cebu City,Catholic,AB+,158,58,14-111222333-0,Mandaue Cebu,Antonio Santos,Luz Lopez,Antonio Santos,09223334444,Active
+2024-0005,NC-R24-005,PVT,PA,Alpha,N/A,N/A,Mark,Villar,Perez,2005-03-25,Male,Manila,Iglesia ni Cristo,O-,175,70,15-444555666-0,Quezon City,Gregorio Perez,Anna Villar,Gregorio Perez,09334445555,Dropped
+2024-0006,NC-R24-006,CDT,PA,Bravo,N/A,N/A,Chris,Evans,Rogers,2004-07-04,Male,Dumaguete,Christian,B-,180,75,16-777888999-0,Daro Dumaguete,Steve Rogers,Sarah Evans,Steve Rogers,09445556666,Active
+2024-0007,NC-R24-007,CDT,PN,Alpha,N/A,N/A,Diana,Prince,Themyscira,2003-12-12,Female,Antique,Catholic,O+,172,62,17-000111222-0,San Jose Antique,Hippolyta,Zeus,Hippolyta,09556667777,Active
+2024-0008,NC-R24-008,PVT,PAF,Charlie,N/A,N/A,Bruce,Wayne,Kane,2002-02-19,Male,Gotham,Christian,A+,185,80,18-333444555-0,Batangas,Thomas Wayne,Martha Kane,Alfred Pennyworth,09667778888,Active
+2024-0009,NC-R24-009,CPL,PA,Bravo,N/A,N/A,Clark,Kent,Lane,2001-10-10,Male,Krypton,Catholic,AB-,190,90,19-666777888-0,Smallville,Jonathan Kent,Martha Lane,Jonathan Kent,09778889999,Graduated
+2024-0010,NC-R24-010,SGT,PN,Alpha,N/A,N/A,Natasha,Romanoff,Ivanov,2000-05-05,Female,Russia,Christian,B+,165,55,20-999000111-0,Cavite,Ivan Romanoff,Unknown,Unknown,09889990000,Active
+2024-0011,NC-R24-011,PVT,PA,Charlie,N/A,N/A,Peter,Parker,Ben,2005-08-10,Male,Queens,Christian,O+,168,60,21-222333444-0,Manila,Richard Parker,Mary Ben,May Parker,09990001111,Active
+2024-0012,NC-R24-012,CDT,PAF,Alpha,N/A,N/A,Wanda,Maximoff,Django,2003-03-30,Female,Sokovia,Catholic,A-,160,54,22-555666777-0,Taguig,Django Maximoff,Marya,Pietro Maximoff,09112223333,Active
+2024-0013,NC-R24-013,PVT,PA,Bravo,N/A,N/A,Arthur,Curry,Atlanna,2002-01-20,Male,Maine,Christian,O+,188,95,23-888999000-0,Aklan,Thomas Curry,Atlanna,Thomas Curry,09223334444,Active
+2024-0014,NC-R24-014,CPL,PN,Charlie,N/A,N/A,Barry,Allen,Nora,2004-09-14,Male,Central,Christian,B+,170,68,24-111000999-0,Laguna,Henry Allen,Nora Allen,Henry Allen,09334445555,Active
+2024-0015,NC-R24-015,SGT,PA,Alpha,N/A,N/A,Tony,Stark,Howard,2000-05-29,Male,Malibu,Christian,A+,174,74,25-444333222-0,Makati,Howard Stark,Maria,Happy Hogan,09445556666,Active
+2024-0016,NC-R24-016,PVT,PAF,Bravo,N/A,N/A,Carol,Danvers,Joseph,2001-04-12,Female,Boston,Christian,O-,170,64,26-777666555-0,Rizal,Joseph Danvers,Unknown,Nick Fury,09556667777,Active
+2024-0017,NC-R24-017,CDT,PA,Charlie,N/A,N/A,Sam,Wilson,Unknown,2003-02-15,Male,Harlem,Christian,B+,178,72,27-000999888-0,Bulacan,Paul Wilson,Darlene,Paul Wilson,09667778888,Active
+2024-0018,NC-R24-018,PVT,PN,Alpha,N/A,N/A,Stephen,Strange,Eugene,1999-11-18,Male,Philadelphia,Christian,AB+,182,78,28-333222111-0,Baguio,Eugene Strange,Beverly,Wong,09778889999,Active
+2024-0019,NC-R24-019,CPL,PA,Bravo,N/A,N/A,Bucky,Barnes,George,2002-03-10,Male,Brooklyn,Christian,A-,175,76,29-666555444-0,Pampanga,George Barnes,Winnifred,Steve Rogers,09889990000,Active
+2024-0020,NC-R24-020,SGT,PAF,Charlie,N/A,N/A,Hope,Pym,Van Dyne,2001-08-22,Female,San Francisco,Christian,B-,162,52,30-999888777-0,Tarlac,Hank Pym,Janet Van Dyne,Hank Pym,09990001111,Active
+2024-0021,NC-R24-021,PVT,PA,Alpha,N/A,N/A,Scott,Lang,Unknown,2003-06-15,Male,Coral Gables,Christian,O+,170,70,31-222111000-0,Zambales,Bob Lang,Unknown,Maggie Lang,09112223333,Dropped
+2024-0022,NC-R24-022,CDT,PN,Bravo,N/A,N/A,TChalla,Udaku,Ramonda,2000-11-24,Male,Wakanda,Christian,A+,180,82,32-555444333-0,Leyte,TChaka,Ramonda,Shuri,09223334444,Active
+2024-0023,NC-R24-023,PVT,PA,Charlie,N/A,N/A,Shuri,Udaku,Ramonda,2005-02-12,Female,Wakanda,Christian,B+,158,50,33-888777666-0,Samar,TChaka,Ramonda,Ramonda,09334445555,Active
+2024-0024,NC-R24-024,CPL,PAF,Alpha,N/A,N/A,Pietro,Maximoff,Django,2003-03-30,Male,Sokovia,Catholic,A-,175,65,34-111222333-0,Palawan,Django Maximoff,Marya,Wanda Maximoff,09445556666,Dropped
+2024-0025,NC-R24-025,SGT,PA,Bravo,N/A,N/A,Nick,Fury,Unknown,1995-12-21,Male,Huntsville,Christian,O+,185,85,35-444555666-0,Mindoro,Unknown,Unknown,Maria Hill,09556667777,Active
+2024-0026,NC-R24-026,PVT,PN,Charlie,N/A,N/A,Maria,Hill,Unknown,2002-04-04,Female,Chicago,Christian,A+,170,58,36-777888999-0,Negros,Unknown,Unknown,Nick Fury,09667778888,Active
+2024-0027,NC-R24-027,CDT,PA,Alpha,N/A,N/A,Vision,Stark,Ultron,2005-05-05,Male,New York,Other,N/A,191,100,37-000111222-0,Isabela,Ultron,Stark,Wanda Maximoff,09778889999,Active
+2024-0028,NC-R24-028,PVT,PAF,Bravo,N/A,N/A,Clint,Barton,Unknown,2001-01-07,Male,Waverly,Christian,B+,170,72,38-333444555-0,Ilocos,Unknown,Unknown,Laura Barton,09889990000,Active
+2024-0029,NC-R24-029,CPL,PA,Charlie,N/A,N/A,Kate,Bishop,Eleanor,2004-11-12,Female,Manhattan,Christian,O-,165,52,39-666777888-0,La Union,Derek Bishop,Eleanor Bishop,Eleanor Bishop,09990001111,Active
+2024-0030,NC-R24-030,SGT,PN,Alpha,N/A,N/A,James,Rhodes,Terrence,2000-10-08,Male,Philadelphia,Christian,A+,173,75,40-999000111-0,Surigao,Terrence Rhodes,Unknown,Tony Stark,09112223333,Active

@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadet List - ROTC Command</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .custom-scroll::-webkit-scrollbar { height: 6px; }
+        .custom-scroll::-webkit-scrollbar-track { background: #f1f1f1; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+
+        @media print {
+            aside, header, #addModal, #editModal, #importModal, #filterModal, #exportModal, .no-print { display: none !important; }
+            body { background-color: white !important; overflow: visible !important; }
+            main { padding: 0 !important; margin: 0 !important; }
+            #viewModal { 
+                position: static !important; display: block !important; width: 100% !important; 
+                height: auto !important; overflow: visible !important; box-shadow: none !important;
+                background: white !important; opacity: 1 !important; transform: scale(1) !important;
+            }
+            #viewContent { display: block !important; }
+            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex h-screen overflow-hidden font-sans text-slate-800">
+
+<aside class="w-64 bg-[#1e293b] text-white flex flex-col shadow-2xl z-20">
+        <div class="h-16 flex items-center px-6 border-b border-slate-700 bg-[#0f172a]">
+            <i class="fas fa-shield-alt text-yellow-500 mr-3 text-xl"></i>
+            <h1 class="text-lg font-bold tracking-wider text-yellow-500 uppercase">Command</h1>
+        </div>
+        
+        <nav class="flex-1 p-4 space-y-1 overflow-y-auto no-scrollbar">
+            <button onclick="showSection('dashboard')" class="w-full flex items-center px-4 py-3 bg-slate-700/50 text-white rounded-lg transition-colors shadow-sm">
+                <i class="fas fa-th-large w-5 mr-3 text-slate-400"></i> <span class="font-medium text-sm">Dashboard</span>
+            </button>
+            
+            <button onclick="window.location.href='cadet_list.html'" class="w-full flex items-center px-4 py-3 text-slate-400 hover:bg-slate-700 hover:text-white rounded-lg transition-colors">
+                <i class="fas fa-users w-5 mr-3"></i> <span class="font-medium text-sm">Cadet List</span>
+            </button>
+
+            <button onclick="window.location.href='accounts.html'" class="w-full flex items-center px-4 py-3 text-slate-400 hover:bg-slate-700 hover:text-white rounded-lg transition-colors">
+                <i class="fas fa-user-shield w-5 mr-3"></i> <span class="font-medium text-sm">Accounts</span>
+            </button>
+        </nav>
+
+        <div class="p-4 border-t border-slate-700 bg-[#0f172a]">
+            <div class="flex items-center gap-3 mb-4 px-2">
+                <div id="userAvatar" class="w-10 h-10 rounded-full bg-slate-600 flex items-center justify-center text-sm font-bold border border-slate-500">A</div>
+                <div>
+                    <p id="userFullName" class="text-xs font-bold text-white leading-none">Loading...</p>
+                    <p id="userRole" class="text-[10px] text-slate-400 mt-1 uppercase tracking-tighter">...</p>
+                </div>
+            </div>
+            <button onclick="confirmLogout()" class="w-full text-center py-2 bg-red-950/30 hover:bg-red-900/50 text-red-500 rounded transition text-xs font-bold uppercase tracking-wider border border-red-900/20">
+                <i class="fas fa-sign-out-alt mr-2"></i> Logout
+            </button>
+        </div>
+    </aside>
+
+    <main class="flex-1 flex flex-col relative h-full overflow-hidden">
+        <header class="h-20 bg-white border-b border-gray-200 flex items-center justify-between px-8 z-10 shrink-0 shadow-sm no-print">
+             <div class="flex items-center gap-6">
+                <div>
+                    <h2 class="text-xl font-bold text-gray-800 leading-tight">Master Roster</h2>
+                    <span class="text-[10px] text-gray-400 font-bold uppercase tracking-widest" id="recordCount">0 Records</span>
+                </div>
+                <div class="flex gap-2 ml-4">
+                    <button onclick="openModal('filterModal')" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition shadow-lg shadow-purple-200 flex items-center gap-2">
+                        <i class="fas fa-filter"></i> Filter
+                    </button>
+                    <button onclick="openModal('addModal')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition shadow-lg shadow-blue-200 flex items-center gap-2">
+                        <i class="fas fa-plus"></i> Add New
+                    </button>
+                    <button onclick="openModal('importModal')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition shadow-lg shadow-emerald-200 flex items-center gap-2">
+                        <i class="fas fa-file-import"></i> Import
+                    </button>
+                    <button onclick="openModal('exportModal')" class="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition shadow-lg shadow-teal-200 flex items-center gap-2">
+                        <i class="fas fa-file-export"></i> Export
+                    </button>
+                </div>
+             </div>
+             <div class="relative w-80">
+                <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400"><i class="fas fa-search text-xs"></i></span>
+                <input type="text" id="searchInput" onkeyup="applyFilters()" placeholder="Search Name, School, AFPSN..." class="w-full pl-9 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-full text-xs focus:ring-2 focus:ring-blue-500 outline-none transition-all">
+             </div>
+        </header>
+
+        <div class="flex-1 overflow-y-auto p-8 bg-gray-50/50">
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left" id="mainTable">
+                        <thead class="bg-gray-50 border-b border-gray-100 font-black text-gray-400 uppercase tracking-widest text-[10px]">
+                            <tr>
+                                <th class="px-6 py-4">Serial No</th>
+                                <th class="px-6 py-4">Rank</th>
+                                <th class="px-6 py-4">Full Name</th>
+                                <th class="px-6 py-4">School</th>
+                                <th class="px-6 py-4 text-center">Status</th>
+                                <th class="px-6 py-4 text-right no-print">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cadetTableBody" class="divide-y divide-gray-50 text-xs"></tbody>
+                    </table>
+                </div>
+                <div id="emptyState" class="hidden p-32 text-center text-gray-400 italic">No records found matching criteria.</div>
+            </div>
+        </div>
+    </main>
+
+    <div id="editModal" class="fixed inset-0 bg-black/60 hidden backdrop-blur-sm z-50 flex items-center justify-center transition-opacity opacity-0 pointer-events-none no-print">
+        <div class="bg-white rounded-xl w-full max-w-5xl p-8 shadow-2xl transform scale-95 transition-transform max-h-[90vh] overflow-y-auto no-scrollbar">
+            <div class="flex justify-between items-center mb-6 border-b pb-4">
+                <h3 class="text-xl font-black text-gray-800 uppercase tracking-tight flex items-center gap-2">
+                    <i class="fas fa-edit text-blue-600"></i> Edit Cadet Profile
+                </h3>
+                <button onclick="closeModal('editModal')" class="text-gray-400 hover:text-red-500 transition"><i class="fas fa-times text-xl"></i></button>
+            </div>
+            <form id="editForm" class="space-y-8">
+                <input type="hidden" id="edit_id"> <div class="bg-yellow-50 p-4 rounded-lg border border-yellow-200 flex items-center gap-4">
+                    <label class="text-xs font-bold text-yellow-800 uppercase">Current Status:</label>
+                    <select id="edit_status" class="flex-1 border border-yellow-300 rounded p-2 text-sm font-bold text-gray-700 outline-none focus:ring-2 focus:ring-yellow-500">
+                        <option value="Active">Active</option><option value="Dropped">Dropped</option><option value="Graduated">Graduated</option>
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-5 gap-4 bg-gray-50 p-4 rounded-lg border border-gray-100">
+                    <input type="text" id="edit_student_id" placeholder="Student ID" class="border p-2.5 text-sm rounded outline-none">
+                    <input type="text" id="edit_afpsn" placeholder="Serial No" class="border p-2.5 text-sm rounded outline-none" required>
+                    <input type="text" id="edit_rank" placeholder="Rank" class="border p-2.5 text-sm rounded outline-none" required>
+                    <input type="text" id="edit_brsvc" placeholder="Branch" class="border p-2.5 text-sm rounded outline-none" required>
+                    <input type="text" id="edit_platoon" placeholder="Platoon" class="border p-2.5 text-sm rounded outline-none">
+                </div>
+
+                <div>
+                    <h4 class="text-[11px] font-black text-green-600 uppercase mb-2 tracking-widest"><i class="fas fa-user"></i> PERSONAL DETAILS</h4>
+                    <div class="mb-4"><input type="text" id="edit_school_graduated" placeholder="School Graduated" class="w-full border p-2.5 text-sm rounded outline-none bg-green-50/30"></div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 border-t pt-4">
+                        <input type="text" id="edit_fname" placeholder="First Name" class="border p-2.5 text-sm rounded outline-none" required>
+                        <input type="text" id="edit_lname" placeholder="Last Name" class="border p-2.5 text-sm rounded outline-none" required>
+                        <input type="text" id="edit_mname" placeholder="Middle Name" class="border p-2.5 text-sm rounded outline-none">
+                        <div class="grid grid-cols-2 gap-2"><input type="date" id="edit_dob" class="border p-2.5 text-sm rounded"><input type="text" id="edit_gender" placeholder="Gender" class="border p-2.5 text-sm rounded"></div>
+                        <input type="text" id="edit_pob" placeholder="POB" class="border p-2.5 text-sm rounded">
+                        <input type="text" id="edit_religion" placeholder="Religion" class="border p-2.5 text-sm rounded">
+                        <div class="grid grid-cols-3 gap-2"><input type="text" id="edit_blood_type" placeholder="Blood" class="border p-2.5 text-sm rounded"><input type="number" id="edit_height_cms" placeholder="Ht" class="border p-2.5 text-sm rounded"><input type="number" id="edit_weight_kg" placeholder="Wt" class="border p-2.5 text-sm rounded"></div>
+                        <input type="text" id="edit_philhealth" placeholder="Philhealth" class="border p-2.5 text-sm rounded">
+                        <input type="text" id="edit_home_address" placeholder="Address" class="border p-2.5 text-sm rounded md:col-span-2">
+                    </div>
+                    <div class="grid grid-cols-2 gap-4 mt-4"><input type="text" id="edit_maiden_mname" placeholder="Maiden Mid" class="border p-2 text-xs rounded"><input type="text" id="edit_maiden_lname" placeholder="Maiden Last" class="border p-2 text-xs rounded"></div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="space-y-3 bg-gray-50 p-4 rounded-lg border border-gray-100"><input type="text" id="edit_father_name" placeholder="Father" class="w-full border p-2.5 text-sm rounded"><input type="text" id="edit_mother_name" placeholder="Mother" class="w-full border p-2.5 text-sm rounded"></div>
+                    <div class="space-y-3 bg-red-50/20 p-4 rounded-lg border border-red-100"><input type="text" id="edit_emergency_name" placeholder="Contact Person" class="w-full border p-2.5 text-sm rounded"><input type="text" id="edit_emergency_phone" placeholder="Phone" class="w-full border p-2.5 text-sm rounded"></div>
+                </div>
+
+                <div class="pt-6 flex justify-end gap-3 border-t">
+                    <button type="button" onclick="closeModal('editModal')" class="px-8 py-2 text-xs font-bold text-gray-500 uppercase">Cancel</button>
+                    <button type="submit" class="px-12 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-black text-xs uppercase shadow-lg">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="exportModal" class="fixed inset-0 bg-black/60 hidden backdrop-blur-sm z-50 flex items-center justify-center transition-opacity opacity-0 pointer-events-none no-print">
+        <div class="bg-white rounded-xl w-full max-w-sm p-6 shadow-2xl transform scale-95 transition-transform">
+            <div class="flex justify-between items-center mb-6 border-b pb-4"><h3 class="text-lg font-black text-gray-800 uppercase tracking-tight">Export Data</h3><button onclick="closeModal('exportModal')" class="text-gray-400 hover:text-red-500 transition"><i class="fas fa-times"></i></button></div>
+            <div class="grid grid-cols-1 gap-3">
+                <button onclick="exportData('csv')" class="flex items-center justify-between w-full p-4 bg-gray-50 hover:bg-green-50 border border-gray-200 hover:border-green-300 rounded-lg group"><span class="font-bold text-gray-700 group-hover:text-green-700">Export as CSV</span><i class="fas fa-file-csv text-2xl text-gray-300 group-hover:text-green-500"></i></button>
+                <button onclick="exportData('excel')" class="flex items-center justify-between w-full p-4 bg-gray-50 hover:bg-emerald-50 border border-gray-200 hover:border-emerald-300 rounded-lg group"><span class="font-bold text-gray-700 group-hover:text-emerald-700">Export as Excel</span><i class="fas fa-file-excel text-2xl text-gray-300 group-hover:text-emerald-500"></i></button>
+                <button onclick="exportData('pdf')" class="flex items-center justify-between w-full p-4 bg-gray-50 hover:bg-red-50 border border-gray-200 hover:border-red-300 rounded-lg group"><span class="font-bold text-gray-700 group-hover:text-red-700">Print / Save as PDF</span><i class="fas fa-file-pdf text-2xl text-gray-300 group-hover:text-red-500"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <div id="filterModal" class="fixed inset-0 bg-black/60 hidden backdrop-blur-sm z-50 flex items-center justify-center transition-opacity opacity-0 pointer-events-none no-print">
+        <div class="bg-white rounded-xl w-full max-w-lg p-6 shadow-2xl transform scale-95 transition-transform">
+            <div class="flex justify-between items-center mb-6 border-b pb-4"><h3 class="text-lg font-black text-gray-800 uppercase tracking-tight">Filter Records</h3><button onclick="closeModal('filterModal')" class="text-gray-400 hover:text-red-500 transition"><i class="fas fa-times"></i></button></div>
+            <div class="space-y-4">
+                <div><label class="text-[10px] font-bold text-gray-400 uppercase block mb-1">School</label><input type="text" id="filterSchool" placeholder="Enter School Name..." class="w-full border border-gray-300 rounded p-2 text-sm outline-none"></div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div><label class="text-[10px] font-bold text-gray-400 uppercase block mb-1">Branch</label><select id="filterBrsvc" class="w-full border border-gray-300 rounded p-2 text-sm outline-none"><option value="">All</option><option value="PA">PA</option><option value="PAF">PAF</option><option value="PN">PN</option></select></div>
+                    <div><label class="text-[10px] font-bold text-gray-400 uppercase block mb-1">Status</label><select id="filterStatus" class="w-full border border-gray-300 rounded p-2 text-sm outline-none"><option value="">All</option><option value="Active">Active</option><option value="Dropped">Dropped</option></select></div>
+                    <div><label class="text-[10px] font-bold text-gray-400 uppercase block mb-1">Gender</label><select id="filterGender" class="w-full border border-gray-300 rounded p-2 text-sm outline-none"><option value="">All</option><option value="Male">Male</option><option value="Female">Female</option></select></div>
+                    <div><label class="text-[10px] font-bold text-gray-400 uppercase block mb-1">Blood Type</label><select id="filterBlood" class="w-full border border-gray-300 rounded p-2 text-sm outline-none"><option value="">All</option><option value="A+">A+</option><option value="O+">O+</option><option value="B+">B+</option><option value="AB+">AB+</option></select></div>
+                </div>
+                <div class="flex justify-end gap-3 pt-4 border-t mt-4"><button onclick="resetFilters()" class="px-6 py-2 text-xs font-bold text-gray-500 uppercase">Reset</button><button onclick="applyFilters(); closeModal('filterModal')" class="px-6 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded font-bold text-xs uppercase shadow-lg">Apply</button></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="addModal" class="fixed inset-0 bg-black/60 hidden backdrop-blur-sm z-50 flex items-center justify-center transition-opacity opacity-0 pointer-events-none no-print">
+        <div class="bg-white rounded-xl w-full max-w-5xl p-8 shadow-2xl transform scale-95 transition-transform max-h-[90vh] overflow-y-auto no-scrollbar">
+            <div class="flex justify-between items-center mb-6 border-b pb-4"><h3 class="text-xl font-black text-gray-800 uppercase tracking-tight">New Cadet Enrollment</h3><button onclick="closeModal('addModal')" class="text-gray-400 hover:text-red-500 transition"><i class="fas fa-times text-xl"></i></button></div>
+            <form id="addForm" class="space-y-8">
+                <div><h4 class="text-[11px] font-black text-blue-600 uppercase mb-4 tracking-widest flex items-center gap-2"><i class="fas fa-id-card"></i> I. SERVICE INFORMATION</h4><div class="grid grid-cols-1 md:grid-cols-5 gap-4 bg-gray-50 p-4 rounded-lg border border-gray-100"><input type="text" id="student_id" placeholder="ID" class="border p-2.5 text-sm rounded outline-none"><input type="text" id="afpsn" placeholder="Serial No" class="border p-2.5 text-sm rounded outline-none" required><input type="text" id="rank" placeholder="Rank" class="border p-2.5 text-sm rounded outline-none" required><input type="text" id="brsvc" placeholder="Branch" class="border p-2.5 text-sm rounded outline-none" required><input type="text" id="platoon" placeholder="Platoon" class="border p-2.5 text-sm rounded outline-none"></div></div>
+                <div><h4 class="text-[11px] font-black text-green-600 uppercase mb-2 tracking-widest flex items-center gap-2"><i class="fas fa-user"></i> II. PERSONAL DETAILS</h4><div class="mb-4"><input type="text" id="school_graduated" placeholder="School Graduated" class="w-full border p-2.5 text-sm rounded outline-none bg-green-50/30"></div><div class="grid grid-cols-1 md:grid-cols-3 gap-4 border-t pt-4 mt-2"><input type="text" id="fname" placeholder="First" class="border p-2.5 text-sm rounded outline-none" required><input type="text" id="lname" placeholder="Last" class="border p-2.5 text-sm rounded outline-none" required><input type="text" id="mname" placeholder="Middle" class="border p-2.5 text-sm rounded outline-none"><input type="date" id="dob" class="border p-2.5 text-sm rounded"><input type="text" id="gender" placeholder="Gender" class="border p-2.5 text-sm rounded"><input type="text" id="pob" placeholder="POB" class="border p-2.5 text-sm rounded"><input type="text" id="religion" placeholder="Religion" class="border p-2.5 text-sm rounded"><input type="text" id="blood_type" placeholder="Blood" class="border p-2.5 text-sm rounded"><input type="number" id="height_cms" placeholder="Ht" class="border p-2.5 text-sm rounded"><input type="number" id="weight_kg" placeholder="Wt" class="border p-2.5 text-sm rounded"><input type="text" id="philhealth" placeholder="Philhealth" class="border p-2.5 text-sm rounded"><input type="text" id="home_address" placeholder="Address" class="border p-2.5 text-sm rounded md:col-span-2"></div><div class="grid grid-cols-2 gap-4 mt-4"><input type="text" id="maiden_mname" placeholder="Maiden Mid" class="border p-2 text-xs rounded"><input type="text" id="maiden_lname" placeholder="Maiden Last" class="border p-2 text-xs rounded"></div></div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8"><div><h4 class="text-[11px] font-black text-orange-600 uppercase mb-4 tracking-widest"><i class="fas fa-users-cog"></i> III. PARENTS</h4><div class="space-y-3 bg-gray-50 p-4 rounded-lg border border-gray-100"><input type="text" id="father_name" placeholder="Father" class="w-full border p-2.5 text-sm rounded"><input type="text" id="mother_name" placeholder="Mother" class="w-full border p-2.5 text-sm rounded"></div></div><div><h4 class="text-[11px] font-black text-red-600 uppercase mb-4 tracking-widest"><i class="fas fa-phone"></i> IV. EMERGENCY</h4><div class="space-y-3 bg-red-50/20 p-4 rounded-lg border border-red-100"><input type="text" id="emergency_name" placeholder="Contact Person" class="w-full border p-2.5 text-sm rounded"><input type="text" id="emergency_phone" placeholder="Phone" class="w-full border p-2.5 text-sm rounded"></div></div></div>
+                <div class="pt-6 flex justify-end gap-3 border-t"><input type="text" id="status" placeholder="Status" class="border p-2.5 text-sm rounded w-48 mr-auto" value="Active"><button type="button" onclick="closeModal('addModal')" class="px-8 py-2 text-xs font-bold text-gray-500 uppercase">Discard</button><button type="submit" class="px-12 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-black text-xs uppercase shadow-lg">Enroll</button></div>
+            </form>
+        </div>
+    </div>
+
+    <div id="viewModal" class="fixed inset-0 bg-black/60 hidden backdrop-blur-sm z-50 flex items-center justify-center transition-opacity opacity-0 pointer-events-none no-print">
+        <div class="bg-white rounded-xl w-full max-w-5xl p-8 shadow-2xl transform scale-95 transition-transform max-h-[90vh] overflow-y-auto no-scrollbar">
+            <div class="flex justify-between items-center mb-6 border-b pb-4 no-print">
+                <div class="flex items-center gap-4"><h3 class="text-xl font-black text-gray-800 uppercase tracking-tight">Cadet Profile Details</h3><span id="v_status_badge" class="px-3 py-1 rounded-full text-[10px] font-black uppercase border"></span></div>
+                <div class="flex items-center gap-3"><button onclick="openPrintPreview()" class="text-gray-500 hover:text-blue-600 transition flex items-center gap-2 text-xs font-bold uppercase mr-2 border border-gray-200 px-3 py-1.5 rounded hover:bg-blue-50 shadow-sm"><i class="fas fa-print"></i> Print Preview</button><button onclick="closeModal('viewModal')" class="text-gray-400 hover:text-red-500 transition"><i class="fas fa-times text-xl"></i></button></div>
+            </div>
+            <div class="space-y-8" id="viewContent"></div>
+        </div>
+    </div>
+
+    <div id="importModal" class="fixed inset-0 bg-black/60 hidden backdrop-blur-sm z-50 flex items-center justify-center transition-opacity opacity-0 pointer-events-none no-print">
+        <div class="bg-white rounded-xl w-full max-w-7xl p-8 shadow-2xl transform scale-95 transition-transform">
+             <div class="flex justify-between items-center mb-6 border-b pb-4"><h3 class="text-xl font-black text-gray-800 uppercase tracking-tight">Batch Data Import</h3><button onclick="closeModal('importModal')" class="text-gray-400 hover:text-red-500 transition"><i class="fas fa-times text-xl"></i></button></div>
+             <div class="space-y-6">
+                <div class="bg-slate-50 p-4 rounded-lg border border-slate-200">
+                    <h4 class="text-[10px] font-black text-slate-500 uppercase mb-3 tracking-widest flex items-center gap-2"><i class="fas fa-table text-emerald-600"></i> Required Excel / CSV Columns (Scroll to see all):</h4>
+                    <div class="overflow-x-auto custom-scroll rounded border bg-white shadow-inner"><table class="w-full text-[8px] text-left font-mono whitespace-nowrap"><thead class="bg-slate-100 text-slate-600"><tr><th class="p-2 border">student_id</th><th class="p-2 border">afpsn</th><th class="p-2 border">rank</th><th class="p-2 border">brsvc</th><th class="p-2 border">platoon</th><th class="p-2 border">school_graduated</th><th class="p-2 border">maiden_mname</th><th class="p-2 border">maiden_lname</th><th class="p-2 border">first_name</th><th class="p-2 border">last_name</th><th class="p-2 border">middle_name</th><th class="p-2 border">dob</th><th class="p-2 border">gender</th><th class="p-2 border">pob</th><th class="p-2 border">religion</th><th class="p-2 border">blood_type</th><th class="p-2 border">height_cms</th><th class="p-2 border">weight_kg</th><th class="p-2 border">philhealth</th><th class="p-2 border">home_address</th><th class="p-2 border">father_name</th><th class="p-2 border">mother_name</th><th class="p-2 border">emergency_name</th><th class="p-2 border">emergency_phone</th><th class="p-2 border">status</th></tr></thead></table></div>
+                </div>
+                <div onclick="triggerFilePicker()" class="border-2 border-dashed border-gray-300 rounded-xl p-10 text-center hover:border-emerald-500 cursor-pointer bg-gray-50 group transition-all"><input type="file" id="csvFileInput" accept=".csv" class="hidden" onchange="handleFileSelection(event)"><i id="uploadIcon" class="fas fa-file-excel text-4xl text-gray-300 group-hover:text-emerald-500 mb-4 transition-colors"></i><p id="fileNameDisplay" class="text-sm font-bold text-gray-600 uppercase tracking-tight">Select Enrollment File</p><p class="text-[10px] text-gray-400 mt-2 uppercase">Supports .csv file formats</p></div>
+                <div class="flex justify-end gap-3 pt-4"><button type="button" onclick="closeModal('importModal')" class="px-6 py-2 text-xs font-bold text-gray-500 uppercase">Cancel</button><button id="processBtn" disabled onclick="startBulkImport()" class="px-8 py-2.5 bg-emerald-600 text-white rounded-lg font-black text-xs uppercase shadow-lg shadow-emerald-200 opacity-50 cursor-not-allowed transition-all">Start Import</button></div>
+             </div>
+        </div>
+    </div>
+
+    <script>
+        let currentViewedCadet = null;
+        let globalCadets = [];
+        let filteredCadets = [];
+
+        document.addEventListener('DOMContentLoaded', loadAllCadets);
+
+        async function loadAllCadets() {
+            globalCadets = await window.api.getCadets();
+            applyFilters();
+        }
+
+        // --- EDIT LOGIC ---
+        function openEditModal(cadet) {
+            document.getElementById('edit_id').value = cadet.id;
+            document.getElementById('edit_student_id').value = cadet.student_id || '';
+            document.getElementById('edit_afpsn').value = cadet.afpsn || '';
+            document.getElementById('edit_rank').value = cadet.rank || '';
+            document.getElementById('edit_brsvc').value = cadet.brsvc || '';
+            document.getElementById('edit_platoon').value = cadet.platoon || '';
+            document.getElementById('edit_status').value = cadet.status || 'Active';
+            
+            document.getElementById('edit_school_graduated').value = cadet.school_graduated || '';
+            document.getElementById('edit_maiden_mname').value = cadet.maiden_middle_name || '';
+            document.getElementById('edit_maiden_lname').value = cadet.maiden_last_name || '';
+
+            document.getElementById('edit_fname').value = cadet.first_name || '';
+            document.getElementById('edit_lname').value = cadet.last_name || '';
+            document.getElementById('edit_mname').value = cadet.middle_name || '';
+            document.getElementById('edit_dob').value = cadet.date_of_birth || '';
+            document.getElementById('edit_gender').value = cadet.gender || '';
+            document.getElementById('edit_pob').value = cadet.place_of_birth || '';
+            document.getElementById('edit_religion').value = cadet.religion || '';
+            document.getElementById('edit_blood_type').value = cadet.blood_type || '';
+            document.getElementById('edit_height_cms').value = cadet.height_cms || '';
+            document.getElementById('edit_weight_kg').value = cadet.weight_kg || '';
+            document.getElementById('edit_philhealth').value = cadet.philhealth_no || '';
+            document.getElementById('edit_home_address').value = cadet.home_address || '';
+
+            document.getElementById('edit_father_name').value = cadet.father_name || '';
+            document.getElementById('edit_mother_name').value = cadet.mother_name || '';
+            document.getElementById('edit_emergency_name').value = cadet.emergency_name || '';
+            document.getElementById('edit_emergency_phone').value = cadet.emergency_phone || '';
+            
+            openModal('editModal');
+        }
+
+        document.getElementById('editForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const updatedCadet = {
+                id: parseInt(document.getElementById('edit_id').value),
+                student_id: document.getElementById('edit_student_id').value,
+                afpsn: document.getElementById('edit_afpsn').value,
+                rank: document.getElementById('edit_rank').value,
+                brsvc: document.getElementById('edit_brsvc').value,
+                platoon: document.getElementById('edit_platoon').value,
+                status: document.getElementById('edit_status').value,
+
+                school_graduated: document.getElementById('edit_school_graduated').value,
+                maiden_middle_name: document.getElementById('edit_maiden_mname').value,
+                maiden_last_name: document.getElementById('edit_maiden_lname').value,
+
+                first_name: document.getElementById('edit_fname').value,
+                last_name: document.getElementById('edit_lname').value,
+                middle_name: document.getElementById('edit_mname').value,
+                date_of_birth: document.getElementById('edit_dob').value,
+                gender: document.getElementById('edit_gender').value,
+                place_of_birth: document.getElementById('edit_pob').value,
+                religion: document.getElementById('edit_religion').value,
+                blood_type: document.getElementById('edit_blood_type').value,
+                height_cms: document.getElementById('edit_height_cms').value,
+                weight_kg: document.getElementById('edit_weight_kg').value,
+                philhealth_no: document.getElementById('edit_philhealth').value,
+                home_address: document.getElementById('edit_home_address').value,
+                
+                father_name: document.getElementById('edit_father_name').value,
+                mother_name: document.getElementById('edit_mother_name').value,
+                emergency_name: document.getElementById('edit_emergency_name').value,
+                emergency_phone: document.getElementById('edit_emergency_phone').value
+            };
+            const result = await window.api.updateCadet(updatedCadet);
+            if(result.success) {
+                Swal.fire({ icon: 'success', title: 'Updated!', timer: 1500, showConfirmButton: false });
+                closeModal('editModal'); loadAllCadets();
+            } else { Swal.fire({ icon: 'error', title: 'Error', text: 'Failed to update.' }); }
+        });
+
+        // --- FILTER & TABLE LOGIC ---
+        function applyFilters() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const fSchool = document.getElementById('filterSchool').value.toLowerCase();
+            const fBranch = document.getElementById('filterBrsvc').value.toLowerCase();
+            const fBlood = document.getElementById('filterBlood').value.toLowerCase();
+            const fGender = document.getElementById('filterGender').value.toLowerCase();
+            const fStatus = document.getElementById('filterStatus').value.toLowerCase();
+
+            filteredCadets = globalCadets.filter(c => {
+                const searchMatch = (c.last_name && c.last_name.toLowerCase().includes(query)) || (c.first_name && c.first_name.toLowerCase().includes(query)) || (c.afpsn && c.afpsn.toLowerCase().includes(query)) || (c.school_graduated && c.school_graduated.toLowerCase().includes(query));
+                const schoolMatch = !fSchool || (c.school_graduated && c.school_graduated.toLowerCase().includes(fSchool));
+                const branchMatch = !fBranch || (c.brsvc && c.brsvc.toLowerCase().includes(fBranch));
+                const bloodMatch = !fBlood || (c.blood_type && c.blood_type.toLowerCase() === fBlood);
+                const genderMatch = !fGender || (c.gender && c.gender.toLowerCase() === fGender);
+                const statusMatch = !fStatus || (c.status && c.status.toLowerCase().includes(fStatus));
+                return searchMatch && schoolMatch && branchMatch && bloodMatch && genderMatch && statusMatch;
+            });
+            renderTable(filteredCadets);
+        }
+
+        function resetFilters() {
+            document.getElementById('filterSchool').value = ""; document.getElementById('filterBrsvc').value = ""; document.getElementById('filterBlood').value = ""; document.getElementById('filterGender').value = ""; document.getElementById('filterStatus').value = ""; document.getElementById('searchInput').value = "";
+            applyFilters(); closeModal('filterModal');
+        }
+
+        function renderTable(data) {
+            const tbody = document.getElementById('cadetTableBody');
+            const emptyState = document.getElementById('emptyState');
+            tbody.innerHTML = '';
+            if (data.length === 0) { emptyState.classList.remove('hidden'); document.getElementById('recordCount').innerText = '0 Records'; return; }
+            emptyState.classList.add('hidden');
+            document.getElementById('recordCount').innerText = `${data.length} Records`;
+            data.sort((a, b) => (a.last_name || '').localeCompare(b.last_name || ''));
+            data.forEach(cadet => {
+                const statusStr = (cadet.status || 'Active').toLowerCase();
+                const statusColor = statusStr.includes('active') ? 'text-green-600 bg-green-50 border-green-100' : 'text-red-600 bg-red-50 border-red-100';
+                const row = document.createElement('tr');
+                row.className = "hover:bg-blue-50/30 transition-colors group";
+                row.innerHTML = `
+                    <td class="px-6 py-4"><p class="font-mono text-[11px] font-bold text-blue-600">${cadet.afpsn}</p><p class="text-[9px] text-gray-400 font-bold uppercase">${cadet.student_id || 'NO ID'}</p></td>
+                    <td class="px-6 py-4 font-black text-[11px] text-gray-700 uppercase">${cadet.rank}</td>
+                    <td class="px-6 py-4 font-bold text-xs text-gray-800 tracking-tight">${cadet.last_name}, ${cadet.first_name}</td>
+                    <td class="px-6 py-4"><p class="text-xs font-black text-gray-500 uppercase tracking-tighter">${cadet.brsvc || 'PA'}</p><p class="text-[9px] text-purple-600 font-bold uppercase">${cadet.school_graduated || 'N/A'}</p></td>
+                    <td class="px-6 py-4 text-center"><span class="px-3 py-1 rounded-full text-[9px] font-black uppercase border ${statusColor}">${cadet.status}</span></td>
+                    <td class="px-6 py-4 text-right no-print">
+                         <button onclick='viewCadet(${JSON.stringify(cadet)})' class="text-gray-300 hover:text-blue-600 p-2 transition-all"><i class="fas fa-eye"></i></button>
+                         <button onclick='openEditModal(${JSON.stringify(cadet)})' class="text-gray-300 hover:text-green-600 p-2 transition-all"><i class="fas fa-edit"></i></button>
+                    </td>`;
+                tbody.appendChild(row);
+            });
+        }
+
+        // --- VIEW, PRINT, EXPORT ---
+        function viewCadet(cadet) {
+            currentViewedCadet = cadet;
+            const vContent = document.getElementById('viewContent');
+            const statusBadge = document.getElementById('v_status_badge');
+            const isActive = (cadet.status || 'Active').toLowerCase().includes('active');
+            statusBadge.innerText = cadet.status;
+            statusBadge.className = `px-3 py-1 rounded-full text-[10px] font-black uppercase border ${isActive ? 'text-green-600 bg-green-50 border-green-200' : 'text-red-600 bg-red-50 border-red-200'}`;
+            vContent.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-8"><div class="bg-gray-50 p-6 rounded-xl border border-gray-100"><h4 class="text-[11px] font-black text-blue-600 uppercase mb-4 tracking-widest"><i class="fas fa-id-card"></i> I. SERVICE INFORMATION</h4><div class="grid grid-cols-2 gap-y-4 gap-x-6"><div><p class="text-[9px] font-bold text-gray-400 uppercase">Student ID</p><p class="text-sm font-bold text-slate-800">${cadet.student_id || 'N/A'}</p></div><div><p class="text-[9px] font-bold text-gray-400 uppercase">Serial No</p><p class="text-sm font-bold text-blue-600">${cadet.afpsn}</p></div><div><p class="text-[9px] font-bold text-gray-400 uppercase">Rank</p><p class="text-sm font-bold uppercase text-slate-800">${cadet.rank}</p></div><div><p class="text-[9px] font-bold text-gray-400 uppercase">Branch</p><p class="text-sm font-bold uppercase text-slate-800">${cadet.brsvc}</p></div><div class="col-span-2"><p class="text-[9px] font-bold text-gray-400 uppercase">Unit</p><p class="text-sm font-bold uppercase text-slate-800">${cadet.platoon || 'UNASSIGNED'}</p></div><div class="col-span-2"><p class="text-[9px] font-bold text-gray-400 uppercase">School</p><p class="text-sm font-bold uppercase text-purple-700">${cadet.school_graduated || 'N/A'}</p></div></div></div><div class="bg-gray-50 p-6 rounded-xl border border-gray-100"><h4 class="text-[11px] font-black text-green-600 uppercase mb-4 tracking-widest"><i class="fas fa-user"></i> II. PERSONAL</h4><div class="grid grid-cols-2 gap-y-4 gap-x-6"><div class="col-span-2"><p class="text-[9px] font-bold text-gray-400 uppercase">Full Name</p><p class="text-sm font-black text-slate-800">${cadet.last_name}, ${cadet.first_name} ${cadet.middle_name || ''}</p></div><div><p class="text-[9px] font-bold text-gray-400 uppercase">Gender</p><p class="text-sm font-bold uppercase text-slate-800">${cadet.gender || 'N/A'}</p></div><div><p class="text-[9px] font-bold text-gray-400 uppercase">DOB</p><p class="text-sm font-bold text-slate-800">${cadet.date_of_birth || 'N/A'}</p></div><div><p class="text-[9px] font-bold text-gray-400 uppercase">POB</p><p class="text-sm font-bold uppercase text-slate-800">${cadet.place_of_birth || 'N/A'}</p></div><div><p class="text-[9px] font-bold text-gray-400 uppercase">Religion</p><p class="text-sm font-bold uppercase text-slate-800">${cadet.religion || 'N/A'}</p></div><div><p class="text-[9px] font-bold text-gray-400 uppercase">Ht/Wt</p><p class="text-sm font-bold text-slate-800">${cadet.height_cms || 'N/A'}cm / ${cadet.weight_kg || 'N/A'}kg</p></div><div><p class="text-[9px] font-bold text-gray-400 uppercase">Blood Type</p><p class="text-sm font-black text-red-600 uppercase">${cadet.blood_type || 'N/A'}</p></div><div><p class="text-[9px] font-bold text-gray-400 uppercase">PhilHealth</p><p class="text-sm font-bold text-slate-800">${cadet.philhealth_no || 'N/A'}</p></div></div></div></div><div class="grid grid-cols-1 md:grid-cols-2 gap-8"><div class="bg-gray-50 p-6 rounded-xl border border-gray-100"><h4 class="text-[11px] font-black text-orange-600 uppercase mb-4 tracking-widest"><i class="fas fa-users-cog"></i> III. PARENTS</h4><div class="space-y-4"><div><p class="text-[9px] font-bold text-gray-400 uppercase">Father</p><p class="text-sm font-bold uppercase text-slate-800">${cadet.father_name || 'N/A'}</p></div><div><p class="text-[9px] font-bold text-gray-400 uppercase">Mother</p><p class="text-sm font-bold uppercase text-slate-800">${cadet.mother_name || 'N/A'}</p></div></div></div><div class="bg-red-50/20 p-6 rounded-xl border border-red-100"><h4 class="text-[11px] font-black text-red-600 uppercase mb-4 tracking-widest"><i class="fas fa-phone-alt"></i> IV. EMERGENCY</h4><div class="space-y-4"><div><p class="text-[9px] font-bold text-gray-400 uppercase">Contact</p><p class="text-sm font-bold uppercase text-slate-800">${cadet.emergency_name || 'N/A'}</p></div><div><p class="text-[9px] font-bold text-gray-400 uppercase">Number</p><p class="text-lg font-black text-red-600 tracking-tighter">${cadet.emergency_phone || 'N/A'}</p></div></div></div></div><div class="bg-gray-50 p-6 rounded-xl border border-gray-100"><h4 class="text-[11px] font-black text-gray-600 uppercase mb-2 tracking-widest"><i class="fas fa-map-marker-alt"></i> RESIDENCE ADDRESS</h4><p class="text-sm font-medium italic uppercase text-slate-800">${cadet.home_address || 'NO ADDRESS PROVIDED'}</p></div>`;
+            openModal('viewModal');
+        }
+
+        function openPrintPreview() {
+            if (!currentViewedCadet) return;
+            const c = currentViewedCadet;
+            const win = window.open('', '_blank', 'width=850,height=900');
+            win.document.write(`<html><head><title>Profile: ${c.last_name}</title><script src="https://cdn.tailwindcss.com"><\/script><style>@media print{.no-print{display:none}}body{background:#f3f4f6;padding:20px}.sheet{background:white;width:210mm;min-height:297mm;padding:25mm;margin:0 auto;box-shadow:0 4px 6px rgba(0,0,0,0.1)}</style></head><body><div class="sheet"><div class="text-center mb-8 border-b-2 border-black pb-6"><h1 class="text-2xl font-bold uppercase">ROTC Command</h1><p class="text-sm uppercase text-gray-600">Cadet Service Profile</p></div><div class="mb-8"><h3 class="text-xs font-black uppercase border-b pb-1 mb-4 text-gray-500">I. Service Info</h3><div class="grid grid-cols-3 gap-6"><div><p class="text-[10px] font-bold text-gray-400 uppercase">AFPSN</p><p class="font-bold font-mono">${c.afpsn}</p></div><div><p class="text-[10px] font-bold text-gray-400 uppercase">Rank</p><p class="font-bold">${c.rank}</p></div><div><p class="text-[10px] font-bold text-gray-400 uppercase">Student ID</p><p class="font-bold">${c.student_id || 'N/A'}</p></div><div><p class="text-[10px] font-bold text-gray-400 uppercase">Branch</p><p class="font-bold">${c.brsvc}</p></div><div><p class="text-[10px] font-bold text-gray-400 uppercase">Unit</p><p class="font-bold">${c.platoon || 'N/A'}</p></div><div><p class="text-[10px] font-bold text-gray-400 uppercase">Status</p><p class="font-bold uppercase">${c.status}</p></div><div class="col-span-3"><p class="text-[10px] font-bold text-gray-400 uppercase">School</p><p class="font-bold">${c.school_graduated || 'N/A'}</p></div></div></div><div class="mb-8"><h3 class="text-xs font-black uppercase border-b pb-1 mb-4 text-gray-500">II. Personal</h3><div class="grid grid-cols-3 gap-6"><div class="col-span-3"><p class="text-[10px] font-bold text-gray-400 uppercase">Full Name</p><p class="font-bold text-lg">${c.last_name}, ${c.first_name} ${c.middle_name || ''}</p></div><div><p class="text-[10px] font-bold text-gray-400 uppercase">Gender</p><p class="font-bold">${c.gender || 'N/A'}</p></div><div><p class="text-[10px] font-bold text-gray-400 uppercase">DOB</p><p class="font-bold">${c.date_of_birth || 'N/A'}</p></div><div><p class="text-[10px] font-bold text-gray-400 uppercase">Blood</p><p class="font-bold">${c.blood_type || 'N/A'}</p></div><div class="col-span-2"><p class="text-[10px] font-bold text-gray-400 uppercase">POB</p><p class="font-bold">${c.place_of_birth || 'N/A'}</p></div><div><p class="text-[10px] font-bold text-gray-400 uppercase">Religion</p><p class="font-bold">${c.religion || 'N/A'}</p></div><div><p class="text-[10px] font-bold text-gray-400 uppercase">Ht/Wt</p><p class="font-bold">${c.height_cms || 'N/A'}cm / ${c.weight_kg || 'N/A'}kg</p></div><div><p class="text-[10px] font-bold text-gray-400 uppercase">PhilHealth</p><p class="font-bold">${c.philhealth_no || 'N/A'}</p></div><div class="col-span-3"><p class="text-[10px] font-bold text-gray-400 uppercase">Address</p><p class="font-bold">${c.home_address || 'N/A'}</p></div></div></div><div class="grid grid-cols-2 gap-8"><div><h3 class="text-xs font-black uppercase border-b pb-1 mb-4 text-gray-500">III. Parents</h3><div class="space-y-4"><div><p class="text-[10px] font-bold text-gray-400 uppercase">Father</p><p class="font-bold">${c.father_name || 'N/A'}</p></div><div><p class="text-[10px] font-bold text-gray-400 uppercase">Mother</p><p class="font-bold">${c.mother_name || 'N/A'}</p></div></div></div><div><h3 class="text-xs font-black uppercase border-b pb-1 mb-4 text-gray-500">IV. Emergency</h3><div class="space-y-4"><div><p class="text-[10px] font-bold text-gray-400 uppercase">Contact</p><p class="font-bold">${c.emergency_name || 'N/A'}</p></div><div><p class="text-[10px] font-bold text-gray-400 uppercase">Number</p><p class="font-bold">${c.emergency_phone || 'N/A'}</p></div></div></div></div><div class="mt-16 pt-8 border-t border-gray-400 flex justify-between text-center"><div class="w-1/3"><p class="font-bold text-xs uppercase">Prepared By:</p><br><br><p class="text-sm font-bold uppercase border-t border-black pt-1">System Admin</p></div><div class="w-1/3"><p class="font-bold text-xs uppercase">Verified By:</p><br><br><p class="text-sm font-bold uppercase border-t border-black pt-1">Commanding Officer</p></div></div></div><div class="fixed bottom-6 right-6 flex gap-3 no-print"><button onclick="window.close()" class="px-6 py-2 bg-gray-500 text-white rounded font-bold shadow">Close</button><button onclick="window.print()" class="px-6 py-2 bg-blue-600 text-white rounded font-bold shadow">Print</button></div></body></html>`);
+            win.document.close();
+        }
+
+        function exportData(type) {
+            if(filteredCadets.length===0){ Swal.fire({icon:'warning', title:'Nothing to Export'}); return;}
+            if(type==='pdf'){ window.print(); closeModal('exportModal'); return; }
+            const data = filteredCadets.map(c=>({ 'AFPSN':c.afpsn, 'Name':`${c.last_name}, ${c.first_name}`, 'Rank':c.rank, 'Branch':c.brsvc, 'School':c.school_graduated||'', 'Status':c.status }));
+            const ws = XLSX.utils.json_to_sheet(data); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Cadets");
+            XLSX.writeFile(wb, type==='csv'?'ROTC_List.csv':'ROTC_List.xlsx'); closeModal('exportModal');
+            Swal.fire({icon:'success', title:'Exported', toast:true, position:'top-end', showConfirmButton:false, timer:1500});
+        }
+        
+        function triggerFilePicker() { document.getElementById('csvFileInput').click(); }
+        function handleFileSelection(e) { const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=(ev)=>processCSV(ev.target.result); r.readAsText(f); document.getElementById('fileNameDisplay').innerText=f.name; document.getElementById('processBtn').disabled=false; document.getElementById('processBtn').classList.remove('opacity-50','cursor-not-allowed'); importedData=[]; }
+        function processCSV(txt) { const lines=txt.replace(/\r/g,"").split('\n'); const h=lines[0].split(',').map(x=>x.trim().toLowerCase()); const map={'dob':'date_of_birth','pob':'place_of_birth','philhealth':'philhealth_no','school':'school_graduated'}; importedData=[]; for(let i=1;i<lines.length;i++){ if(!lines[i].trim())continue; const v=lines[i].split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/); let o={}; h.forEach((k,j)=>{ const dbk=map[k]||k; o[dbk]=(v[j]?v[j].trim().replace(/^"|"$/g,""):""); }); if(o.afpsn) importedData.push(o); } }
+        async function startBulkImport() { Swal.fire({title:'Importing...', didOpen:()=>Swal.showLoading()}); const old=await window.api.getCadets(); const set=new Set(old.map(x=>x.afpsn)); let s=0,d=0,f=0; for(const c of importedData){ if(set.has(c.afpsn)){ d++; continue; } try{ await window.api.addCadet(c); s++; set.add(c.afpsn); }catch(e){f++;} } closeModal('importModal'); loadAllCadets(); Swal.fire({ icon:s>0?'success':'warning', title:'Done', html:`Added:${s}<br>Dupes:${d}<br>Fail:${f}`}); }
+
+        document.getElementById('addForm').addEventListener('submit', async(e)=>{ e.preventDefault(); const d={}; new FormData(e.target).forEach((v,k)=>d[k]=v); /*Manual gather for ID-based form*/ const c={ student_id:document.getElementById('student_id').value, afpsn:document.getElementById('afpsn').value, rank:document.getElementById('rank').value, brsvc:document.getElementById('brsvc').value, platoon:document.getElementById('platoon').value, school_graduated:document.getElementById('school_graduated').value, first_name:document.getElementById('fname').value, last_name:document.getElementById('lname').value, middle_name:document.getElementById('mname').value, date_of_birth:document.getElementById('dob').value, gender:document.getElementById('gender').value, place_of_birth:document.getElementById('pob').value, religion:document.getElementById('religion').value, blood_type:document.getElementById('blood_type').value, height_cms:document.getElementById('height_cms').value, weight_kg:document.getElementById('weight_kg').value, philhealth_no:document.getElementById('philhealth').value, home_address:document.getElementById('home_address').value, father_name:document.getElementById('father_name').value, mother_name:document.getElementById('mother_name').value, emergency_name:document.getElementById('emergency_name').value, emergency_phone:document.getElementById('emergency_phone').value, status:document.getElementById('status').value }; await window.api.addCadet(c); closeModal('addModal'); loadAllCadets(); Swal.fire({icon:'success', title:'Enrolled', toast:true, position:'top-end', showConfirmButton:false, timer:1500}); e.target.reset(); });
+        function confirmLogout(){ Swal.fire({title:'Logout?', icon:'warning', showCancelButton:true, confirmButtonColor:'#1e293b'}).then((r)=>{if(r.isConfirmed) window.location.href='index.html'}); }
+        function openModal(id){ const m=document.getElementById(id); m.classList.remove('hidden','pointer-events-none'); setTimeout(()=>m.classList.remove('opacity-0','scale-95'),10); }
+        function closeModal(id){ const m=document.getElementById(id); m.classList.add('opacity-0','scale-95'); setTimeout(()=>m.classList.add('hidden','pointer-events-none'),300); }
+    </script>
+</body>
+</html>
